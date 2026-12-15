@@ -1,11 +1,12 @@
 pkgname=ffmpeg
 pkgver=9.1
-pkgrel=2
+pkgrel=3
 epoch=3
 pkgdesc='Complete solution to record, convert and stream audio and video'
 arch=(x86_64)
 url=https://ffmpeg.org
 license=(GPL-3.0-only)
+options=(!lto)
 depends=(
   alsa-lib
   bzip2
@@ -33,6 +34,8 @@ makedepends=(
   clang
   ffnvcodec-headers
   git
+  lld
+  llvm
   mesa
   nasm
   vulkan-headers
@@ -66,7 +69,21 @@ prepare() {
 
 build() {
   cd ffmpeg
+
+  export CC=clang
+  export CXX=clang++
+  export AR=llvm-ar
+  export NM=llvm-nm
+  export RANLIB=llvm-ranlib
+
   ./configure \
+    --cc=clang \
+    --cxx=clang++ \
+    --ar=llvm-ar \
+    --nm=llvm-nm \
+    --ranlib=llvm-ranlib \
+    --extra-ldflags=-fuse-ld=lld \
+    --enable-lto=thin \
     --prefix=/usr \
     --disable-debug \
     --disable-static \
@@ -92,7 +109,6 @@ build() {
     --disable-librsvg \
     --disable-libxml2 \
     --enable-cuda-llvm \
-    --enable-lto \
     --enable-gpl \
     --enable-libdav1d \
     --enable-libdrm \
