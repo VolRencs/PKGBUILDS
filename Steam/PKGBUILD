@@ -1,0 +1,69 @@
+pkgname=steam
+pkgver=1.0.0.87
+pkgrel=1
+epoch=1
+pkgdesc="Valve's digital software delivery system"
+url='https://steampowered.com/'
+arch=('x86_64')
+license=('LicenseRef-steam-subscriber-agreement' 'MIT')
+
+depends=(
+  coreutils
+  curl
+  dbus
+  freetype2
+  gdk-pixbuf2
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libxcrypt
+  libxkbcommon-x11
+  nss
+  vulkan-driver
+  vulkan-icd-loader
+  xdg-user-dirs
+  xz
+)
+
+optdepends=(
+  'polkit: to setup SteamVR without root access'
+  'steam-native-runtime: steam native runtime support'
+  'xdg-desktop-portal-impl: file & folder picker'
+)
+
+source=(
+  "https://repo.steampowered.com/${pkgname}/archive/stable/${pkgname}_${pkgver}.tar.gz"
+  steam.sh
+)
+
+sha512sums=('a4db3cbf5c3889b6463177407b8eb30d28aa7c9c759276333ba7721c3f7144f60973fa70df1978d50761af3405e70236eac3cd8fc86e71e655ceac114ec568c6'
+            '5e75c019e9fe8c67d686c4e3343dac1180a69a4bdb7d39b333415c63201eef9b98da5619dbf6fd8daa6884e65bc7f8afc9e52778682425e5a75987d527eae6f0')
+
+package() {
+  cd "${srcdir}/steam-launcher"
+  make DESTDIR="${pkgdir}" install
+
+  mv "${pkgdir}/usr/bin/steam" "${pkgdir}/usr/lib/steam/steam"
+  install -Dm755 "${srcdir}/steam.sh" "${pkgdir}/usr/bin/steam"
+
+  install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  ln -s "../../doc/${pkgname}/steam_subscriber_agreement.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/"
+
+  install -Dm644 debian/changelog \
+    "${pkgdir}/usr/share/doc/${pkgname}/changelog"
+
+  ln -sf true "${pkgdir}/usr/bin/steamdeps"
+
+  # steam-devices
+  cd "${srcdir}/steam-launcher/subprojects/steam-devices"
+
+  install -Dm644 LICENSE \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  install -Dm644 60-steam-input.rules \
+    "${pkgdir}/usr/lib/udev/rules.d/60-steam-input.rules"
+
+  install -Dm644 60-steam-vr.rules \
+    "${pkgdir}/usr/lib/udev/rules.d/60-steam-vr.rules"
+}
