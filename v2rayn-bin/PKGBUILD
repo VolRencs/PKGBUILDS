@@ -1,5 +1,5 @@
 pkgname="v2rayn-bin"
-pkgver=8.0.2
+pkgver=8.0.6
 pkgrel=1
 epoch=1
 pkgdesc="A GUI client for Windows and Linux, support Xray core and others"
@@ -14,7 +14,7 @@ source=(
   "v2rayn-bin.desktop"
 )
 sha256sums=(
-  "ba698c113a168fb6b4b01c85a284cd83e9c55508091ae2655ff3275e8b04c97d"
+  "f3832d591c32a19dc8cebc041319edd34a1aef2817d38c3ab9ebd1b3ea7600d5"
   "SKIP"
   "SKIP"
 )
