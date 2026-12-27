@@ -1,6 +1,6 @@
 pkgname=pipewire
 pkgver=1.6.12
-pkgrel=1
+pkgrel=2
 epoch=2
 pkgdesc="Low-latency audio/video router and processor"
 url="https://pipewire.org"
@@ -8,34 +8,25 @@ arch=(x86_64)
 license=(MIT LGPL-2.1-or-later GPL-2.0-only)
 makedepends=(
   alsa-lib
-  avahi
   dbus
   git
   glib2
   glib2-devel
-  libpulse
   libstdc++
-  libusb
   meson
   ncurses
-  opus
   readline
   rtkit
   systemd
 )
 depends=(
   alsa-lib libasound.so
-  avahi libavahi-{client,common}.so
   dbus libdbus-1.so
-  dconf
   glib2 libg{lib,object,io}-2.0.so
   glibc
   libgcc
-  libpulse libpulse.so
   libstdc++
-  libusb libusb-1.0.so
   ncurses libncursesw.so
-  opus libopus.so
   readline libreadline.so
   sh
   systemd-libs libsystemd.so libudev.so
@@ -109,6 +100,16 @@ build() {
     -D sndfile=disabled
     -D pw-cat=disabled
     -D fftw=disabled
+    -D avahi=disabled
+    -D raop=disabled
+    -D avb=disabled
+    -D libusb=disabled
+    -D opus=disabled
+    -D libpulse=disabled
+    -D gsettings=disabled
+    -D gsettings-pulse-schema=disabled
+    -D tests=disabled
+    -D examples=disabled
   )
 
   arch-meson pipewire build "${meson_options[@]}"
@@ -121,7 +122,7 @@ package() {
   cd "$pkgdir"
 
   # Replace copies with symlinks
-  for _f in pipewire-{aes67,avb,pulse}; do
+  for _f in pipewire-{aes67,pulse}; do
     cmp usr/bin/pipewire usr/bin/$_f
     ln -sf pipewire usr/bin/$_f
   done
